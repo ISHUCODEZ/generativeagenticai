@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Technical Interview</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #fdfdfd; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; }
+        .chat-container { width: 100%; max-width: 600px; background: white; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); overflow: hidden; display: flex; flex-direction: column; height: 80vh; }
+        .header { background: #2b2b2b; color: white; padding: 15px; text-align: center; }
+        .chat-box { flex: 1; padding: 20px; overflow-y: auto; background: #fafafa; }
+        .message { margin-bottom: 15px; display: flex; flex-direction: column; max-width: 80%; }
+        .message.ai { align-self: flex-start; }
+        .message.user { align-self: flex-end; align-items: flex-end; }
+        .bubble { padding: 10px 15px; border-radius: 20px; line-height: 1.4; font-size: 15px; }
+        .ai .bubble { background: #e0e0e0; color: #333; border-bottom-left-radius: 5px; }
+        .user .bubble { background: #0078d7; color: white; border-bottom-right-radius: 5px; }
+        .input-area { display: flex; border-top: 1px solid #ddd; padding: 10px; background: white; }
+        input[type="text"] { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px; outline: none; }
+        button { padding: 10px 20px; background: #2b2b2b; color: white; border: none; border-radius: 4px; margin-left: 10px; cursor: pointer; }
+        button:disabled { background: #999; cursor: not-allowed; }
+        .warning { color: red; font-size: 12px; text-align: center; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="warning">
+        WARNING: This is a secure assessment. Switching tabs or leaving this window will explicitly result in immediate failure and rejection.
+    </div>
+
+    <div class="chat-container">
+        <div class="header">
+            <h3>Interview: Agent 4</h3>
+            <p style="font-size: 12px; margin: 0; opacity: 0.8;">Technical Assessor</p>
+        </div>
+        <div class="chat-box" id="chatBox">
+            <!-- Messages added here -->
+        </div>
+        <div class="input-area" id="inputArea">
+            <input type="text" id="userInput" placeholder="Type your response..." autocomplete="off">
+            <button id="sendBtn" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        const chatBox = document.getElementById("chatBox");
+        const userInput = document.getElementById("userInput");
+        const sendBtn = document.getElementById("sendBtn");
+        const inputArea = document.getElementById("inputArea");
+
+        let chatHistory = [];
+        let tabSwitched = false;
+        
+        // Grab token from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const token = urlParams.get('token');
+
+        // Security: Tab Switching Detection
+        document.addEventListener("visibilitychange", () => {
+            if (document.hidden) {
+                tabSwitched = true;
+                sendSystemViolation();
+            }
+        });
+
+        // Initialize chat with AI greeting
+        window.onload = () => {
+            if(!token) {
+                addMessage("ai", "Invalid session. Missing authorization token.");
+                inputArea.style.display = 'none';
+                return;
+            }
+            addMessage("ai", "Hello. I am the AI Technical Interviewer representing the company. Let's begin the assessment. Please confirm your identity and that you are ready.");
+        };
+
+        function addMessage(sender, text) {
+            const wrapper = document.createElement("div");
+            wrapper.className = `message ${sender}`;
+            const bubble = document.createElement("div");
+            bubble.className = "bubble";
+            bubble.innerText = text;
+            wrapper.appendChild(bubble);
+            chatBox.appendChild(wrapper);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            
+            chatHistory.push({ sender, text });
+        }
+
+        async function sendMessage(violation = false) {
+            const text = violation ? "SYSTEM: The candidate has switched browser tabs." : userInput.value.trim();
+            if (!text && !violation) return;
+
+            if (!violation) {
+                addMessage("user", text);
+                userInput.value = "";
+                sendBtn.disabled = true;
+            }
+
+            try {
+                const response = await fetch("/api/agent4/chat", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        token: token,
+                        history: chatHistory.slice(0, -1), // Everything before this current msg
+                        new_message: text,
+                        tab_switched: tabSwitched
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    addMessage("ai", "An error occurred connecting to the server.");
+                    sendBtn.disabled = false;
+                    return;
+                }
+
+                addMessage("ai", data.response_text);
+
+                // Handle outcomes
+                if (data.interview_status === "rejected" || data.interview_status === "selected" || data.interview_status === "error") {
+                    inputArea.style.display = 'none'; // Lock input
+                } else {
+                    sendBtn.disabled = false;
+                    userInput.focus();
+                }
+
+            } catch (err) {
+                console.error(err);
+                addMessage("ai", "Fatal network error.");
+            }
+        }
+
+        function sendSystemViolation() {
+            if(inputArea.style.display === 'none') return; // Already finished
+            sendMessage(true);
+        }
+
+        userInput.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") sendMessage();
+        });
+    </script>
+</body>
+</html>

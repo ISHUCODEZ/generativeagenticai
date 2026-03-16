@@ -1,0 +1,74 @@
+# General OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Python Virtual Environments
+Include/
+Lib/
+Scripts/
+pyvenv.cfg
+share/
+etc/
+venv/
+env/
+.env/
+.venv/
+
+# Python Cache & Build
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.ruff_cache/
+.pytest_cache/
+
+# Environment Variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Databases and State
+Backend/Databases/*.dB
+Backend/Databases/*.sqlite
+Backend/Databases/*.sqlite3
+Backend/hr_config.json
+
+# Node & Next.js
+node_modules/
+.next/
+out/
+build/
+dist/
+.npm
+.yarn
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Project specific
+AgentLog.md
