@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Intelligent Talent Acquisition Assistant</title>
+    <meta name="description" content="AI-Powered Recruitment Pipeline and Candidate Sourcing Dashboard">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation (Optional for a cool look) -->
+        <aside class="sidebar">
+            <div class="logo-area">
+                <i class="ph-fill ph-target"></i>
+                <span>TalentScout</span>
+            </div>
+            <nav class="nav-links">
+                <a href="#" class="active"><i class="ph ph-squares-four"></i> Dashboard</a>
+                <a href="#"><i class="ph ph-users"></i> Candidates</a>
+                <a href="#"><i class="ph ph-calendar-check"></i> Interviews</a>
+                <a href="#"><i class="ph ph-chart-line-up"></i> Analytics</a>
+                <a href="#"><i class="ph ph-gear"></i> Settings</a>
+            </nav>
+            <div class="redirect-box">
+                <p>Ready to jump into the main app?</p>
+                <button id="main-redirect-btn" class="btn-primary">
+                    Open Gen-AI App <i class="ph ph-arrow-right"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="top-header">
+                <div class="header-titles">
+                    <h1>Intelligent Talent Acquisition Assistant</h1>
+                    <p>AI-Powered Recruitment Pipeline</p>
+                </div>
+                <div class="header-actions">
+                    <label class="toggle-switch">
+                        <span class="toggle-label">Sample Data</span>
+                        <input type="checkbox" checked id="sample-data-toggle">
+                        <span class="slider round"></span>
+                    </label>
+                    <div class="user-profile">
+                        <img src="https://ui-avatars.com/api/?name=Recruiter&background=0D8ABC&color=fff" alt="User">
+                    </div>
+                </div>
+            </header>
+
+            <!-- Stats Row -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue"><i class="ph ph-briefcase"></i></div>
+                    <div class="stat-info">
+                        <h3>Active Pipelines</h3>
+                        <div class="stat-value counter" data-target="12">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green"><i class="ph ph-users-three"></i></div>
+                    <div class="stat-info">
+                        <h3>Candidates in Pipeline</h3>
+                        <div class="stat-value counter" data-target="148">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon purple"><i class="ph ph-calendar"></i></div>
+                    <div class="stat-info">
+                        <h3>Interviews Scheduled</h3>
+                        <div class="stat-value counter" data-target="24">0</div>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon orange"><i class="ph ph-clock"></i></div>
+                    <div class="stat-info">
+                        <h3>Avg Time to Hire</h3>
+                        <div class="stat-value">18 <span class="unit">days</span></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pipeline Manager Section -->
+            <section class="module card-blue">
+                <div class="module-header">
+                    <i class="ph-fill ph-rocket"></i>
+                    <h2>Recruitment Pipeline Manager</h2>
+                </div>
+                <p class="module-desc">Submit job descriptions to instantiate the full recruitment pipeline.</p>
+                <form id="pipeline-form">
+                    <div class="form-group">
+                        <label for="job-description">Job Description / Recruitment Request</label>
+                        <textarea id="job-description" rows="3" placeholder="Describe the position, requirements, and any specific instructions for the acquisition pipeline..."></textarea>
+                    </div>
+                    <div class="action-footer">
+                        <button type="submit" class="btn-solid blue hover-lift">
+                            <i class="ph ph-paper-plane-tilt"></i> Initialize Pipeline
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Interactive Modules Grid -->
+            <div class="modules-grid">
+                <!-- Sourcing -->
+                <section class="module card-green">
+                    <div class="module-header">
+                        <i class="ph-fill ph-magnifying-glass"></i>
+                        <h2>Candidate Sourcing</h2>
+                    </div>
+                    <p class="module-desc">Find and rank candidates matching your job requirements.</p>
+                    <div class="module-content">
+                        <div class="search-params">
+                            <div class="tag">5+ years Python</div>
+                            <div class="tag">Machine Learning</div>
+                            <div class="tag">Cloud (AWS/GCP)</div>
+                        </div>
+                        <div class="results-preview">
+                            <div class="result-item">
+                                <img src="https://ui-avatars.com/api/?name=Jane+Doe&background=random" alt="Jane">
+                                <div>
+                                    <h4>Jane Doe</h4>
+                                    <span>Senior ML Engineer (98% Match)</span>
+                                </div>
+                            </div>
+                            <div class="result-item">
+                                <img src="https://ui-avatars.com/api/?name=Alex+Smith&background=random" alt="Alex">
+                                <div>
+                                    <h4>Alex Smith</h4>
+                                    <span>Data Scientist (92% Match)</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="action-footer">
+                        <button class="btn-solid green hover-lift action-redirect">
+                            <i class="ph ph-users"></i> Source Candidates
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Engagement -->
+                <section class="module card-teal">
+                    <div class="module-header">
+                        <i class="ph-fill ph-envelope-simple"></i>
+                        <h2>Candidate Engagement</h2>
+                    </div>
+                    <p class="module-desc">Generate personalized outreach emails and strategies.</p>
+                    <div class="module-content">
+                        <div class="engagement-strategy">
+                            <h4>Current Strategy</h4>
+                            <p>Multi-touch approach: Initial personalized email, followed by LinkedIn connection request. Wait a week and follow-up sharing relevant industry content.</p>
+                        </div>
+                    </div>
+                    <div class="action-footer">
+                        <button class="btn-solid teal hover-lift action-redirect">
+                            <i class="ph ph-paper-plane"></i> Generate Outreach
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Interview Scheduling -->
+                <section class="module card-purple">
+                    <div class="module-header">
+                        <i class="ph-fill ph-calendar-plus"></i>
+                        <h2>Interview Scheduling</h2>
+                    </div>
+                    <p class="module-desc">Coordinate and schedule candidate interviews efficiently.</p>
+                    <div class="module-content">
+                        <form id="schedule-form">
+                            <div class="form-group empty">
+                                <input type="text" placeholder="Candidate details, preference dates/times, interviewer availability..." class="glass-input">
+                            </div>
+                        </form>
+                    </div>
+                    <div class="action-footer">
+                        <button class="btn-solid purple hover-lift action-redirect">
+                            <i class="ph ph-calendar-check"></i> Schedule Interviews
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Pipeline Health -->
+                <section class="module card-light">
+                    <div class="module-header text-dark">
+                        <i class="ph-fill ph-heartbeat"></i>
+                        <h2 class="text-dark">Pipeline Health</h2>
+                    </div>
+                    <p class="text-muted">Pipeline velocity is healthy with consistent candidate flow. Minor bottleneck identified at screening stage.</p>
+                    
+                    <div class="health-funnel mt-4">
+                        <div class="funnel-stage">
+                            <span class="stage-name">Sourced</span>
+                            <div class="bar-track"><div class="bar-fill s1" style="width: 100%;"></div></div>
+                            <span class="stage-count">148</span>
+                        </div>
+                        <div class="funnel-stage">
+                            <span class="stage-name">Screening</span>
+                            <div class="bar-track"><div class="bar-fill s2" style="width: 75%;"></div></div>
+                            <span class="stage-count">112</span>
+                        </div>
+                        <div class="funnel-stage">
+                            <span class="stage-name">Interview</span>
+                            <div class="bar-track"><div class="bar-fill s3" style="width: 40%;"></div></div>
+                            <span class="stage-count">56</span>
+                        </div>
+                        <div class="funnel-stage">
+                            <span class="stage-name">Offer</span>
+                            <div class="bar-track"><div class="bar-fill s4" style="width: 15%;"></div></div>
+                            <span class="stage-count">18</span>
+                        </div>
+                        <div class="funnel-stage">
+                            <span class="stage-name">Hired</span>
+                            <div class="bar-track"><div class="bar-fill s5" style="width: 8%;"></div></div>
+                            <span class="stage-count">12</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Overlay Loader -->
+    <div id="loader-overlay" class="loader-overlay hidden">
+        <div class="spinner"></div>
+        <h2 id="loader-text">Redirecting to primary application...</h2>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
