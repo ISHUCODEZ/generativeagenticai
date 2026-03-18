@@ -14,6 +14,9 @@ sys.path.insert(0, str(BACKEND_DIR))
 
 load_dotenv(BACKEND_DIR / ".env")
 
+# Ensure DB folder exists early so Agents can write SQLite files.
+(BACKEND_DIR / "Databases").mkdir(parents=True, exist_ok=True)
+
 GROQ_API_KEY = os.getenv("GROQ_API_KEY", "")
 MODEL_NAME   = os.getenv("MODEL_NAME", "qwen/qwen3-32b")
 MODEL_ID     = os.getenv("MODEL_ID", "qwen/qwen3-32b")
@@ -74,34 +77,6 @@ def agent1_logs():
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 #  Placeholder routes for other agents
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-@app.route("/api/agent0/chat", methods=["POST"])
-def agent0_chat():
-    """
-    POST JSON body:
-    {
-        "history": [{"role": "user"|"assistant", "content": "..."}],
-        "new_message": "What's the pipeline status?"
-    }
-    """
-    from Agents.Agent0.agent import handle_chat
-
-    data = request.get_json(force=True)
-    chat_history = data.get("history", [])
-    new_message = data.get("new_message", "")
-
-    if not new_message.strip():
-        return jsonify({"success": False, "response": "", "error": "Empty message"}), 400
-
-    config = {
-        "groq_api_key": GROQ_API_KEY,
-        "groq_model":   MODEL_NAME or MODEL_ID or "qwen/qwen3-32b",
-    }
-
-    result = handle_chat(chat_history, new_message, config)
-    status_code = 200 if result.get("success") else 500
-    return jsonify(result), status_code
-
-
 @app.route("/api/agent0/logs", methods=["GET"])
 def agent0_logs():
     """Return the most recent Agent0 log rows."""
@@ -123,12 +98,14 @@ def agent0_chat_interface():
     data = request.get_json(force=True)
     history = data.get("history", [])
     new_message = data.get("new_message", "")
+    if not str(new_message).strip():
+        return jsonify({"success": False, "response": "", "error": "Empty message"}), 400
     config = {
         "groq_api_key": GROQ_API_KEY,
         "groq_model": MODEL_NAME or MODEL_ID or "qwen/qwen3-32b",
     }
     result = handle_chat(history, new_message, config)
-    return jsonify(result)
+    return jsonify(result), (200 if result.get("success") else 500)
 
 
 # ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -309,6 +286,7 @@ def toggle_status():
 if __name__ == "__main__":
     import threading
     import time
+    import socket
     
     def agent2_worker():
         from Agents.Agent2.agent import process_queue
@@ -381,4 +359,31 @@ if __name__ == "__main__":
 
     print(f"[server] GROQ model : {MODEL_NAME}")
     print(f"[server] EXA key    : {EXA_API_KEY[:8]}..." if EXA_API_KEY else "[server] EXA key    : NOT SET")
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    # If 5000 is already in use (common on macOS), try subsequent ports.
+    host = os.getenv("HOST", "0.0.0.0")
+    start_port = int(os.getenv("PORT", "5000"))
+    debug = os.getenv("FLASK_DEBUG", "1") not in ("0", "false", "False")
+
+    def _port_available(bind_host: str, port: int) -> bool:
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+                # Check availability on all interfaces when host is 0.0.0.0
+                s.bind((bind_host, port))
+                return True
+        except OSError:
+            return False
+
+    chosen_port = None
+    for port in range(start_port, start_port + 20):
+        if _port_available(host, port):
+            chosen_port = port
+            break
+
+    if chosen_port is None:
+        raise RuntimeError(f"No free port found in range {start_port}..{start_port + 19}")
+
+    print(f"[server] Starting on http://{host}:{chosen_port}")
+    # Avoid Flask's debug reloader: it can spawn a second process and re-pick ports,
+    # which breaks the frontend if it points at a specific backend URL.
+    app.run(host=host, port=chosen_port, debug=debug, use_reloader=False)

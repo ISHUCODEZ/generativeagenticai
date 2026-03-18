@@ -21,6 +21,7 @@ RESUME_DB = DATABASES_DIR / "Resume.dB"
 
 def _init_databases():
     """Create tables if they don't already exist."""
+    DATABASES_DIR.mkdir(parents=True, exist_ok=True)
     conn = sqlite3.connect(str(MASTER_DB))
     conn.execute("""
         CREATE TABLE IF NOT EXISTS agent_logs (

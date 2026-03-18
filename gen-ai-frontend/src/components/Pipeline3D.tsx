@@ -44,6 +44,8 @@ export default function Pipeline3D() {
 
   // Extract variables out to prevent react state closure loops in animation
   const statusRef = useRef<StatusData | null>(null);
+  const backendBaseUrl =
+    process.env.NEXT_PUBLIC_BACKEND_URL?.replace(/\/+$/, "") || "http://localhost:5000";
 
   useEffect(() => {
     if (!mountRef.current) return;
@@ -408,7 +410,7 @@ export default function Pipeline3D() {
     // Fetch interval
     const pollBackend = async () => {
       try {
-        const res = await fetch("http://localhost:5000/api/agent0/status");
+        const res = await fetch(`${backendBaseUrl}/api/agent0/status`);
         if (res.ok) {
           const data: StatusData = await res.json();
           const lastData = statusRef.current;
@@ -564,7 +566,7 @@ export default function Pipeline3D() {
     
     const fetchLogs = async () => {
       try {
-        const res = await fetch(`http://localhost:5000/api/${selectedAgent}/logs?limit=40`);
+        const res = await fetch(`${backendBaseUrl}/api/${selectedAgent}/logs?limit=40`);
         if (res.ok) {
           const data = await res.json();
           setAgentLogs(data.logs || []);
@@ -588,7 +590,7 @@ export default function Pipeline3D() {
     
     const fetchDbData = async () => {
       try {
-        const res = await fetch(`http://localhost:5000/api/db/${dbName}?limit=40`);
+        const res = await fetch(`${backendBaseUrl}/api/db/${dbName}?limit=40`);
         if (res.ok) {
           const resData = await res.json();
           setDbData(resData.data || []);
@@ -605,7 +607,7 @@ export default function Pipeline3D() {
   useEffect(() => {
     const fetchAutomationStatus = async () => {
       try {
-        const res = await fetch("http://localhost:5000/api/toggle_status");
+        const res = await fetch(`${backendBaseUrl}/api/toggle_status`);
         if (res.ok) {
           const data = await res.json();
           setAutomationRunning(data.automation_running);
@@ -626,7 +628,7 @@ export default function Pipeline3D() {
     setIsAgent0Typing(true);
     
     try {
-      const res = await fetch("http://localhost:5000/api/agent0/chat", {
+      const res = await fetch(`${backendBaseUrl}/api/agent0/chat`, {
         method: "POST",
         body: JSON.stringify({ history: agent0ChatMsgs, new_message: newMsg.content }),
         headers: { "Content-Type": "application/json" }
@@ -646,9 +648,10 @@ export default function Pipeline3D() {
   const handleAgent1Submit = async () => {
     setIsSubmitting(true);
     try {
-      await fetch("http://localhost:5000/api/agent1/screen", {
+      await fetch(`${backendBaseUrl}/api/agent1/screen`, {
         method: "POST",
         body: JSON.stringify({ job_description: jobDescription, num_resumes: numResumes }),
+        headers: { "Content-Type": "application/json" },
       });
       // The backend pipeline runs asynchronously. Status drops will appear via logs.
     } catch {}
@@ -658,9 +661,10 @@ export default function Pipeline3D() {
   const handleAgent4Submit = async () => {
     setIsSubmitting(true);
     try {
-      await fetch("http://localhost:5000/api/agent4/config", {
+      await fetch(`${backendBaseUrl}/api/agent4/config`, {
         method: "POST",
         body: JSON.stringify({ hr_system_prompt: hrPrompt }),
+        headers: { "Content-Type": "application/json" },
       });
     } catch {}
     setIsSubmitting(false);
@@ -670,9 +674,10 @@ export default function Pipeline3D() {
     const newState = !automationRunning;
     setAutomationRunning(newState); // Optimistic UI update
     try {
-      await fetch("http://localhost:5000/api/toggle", {
+      await fetch(`${backendBaseUrl}/api/toggle`, {
         method: "POST",
         body: JSON.stringify({ running: newState }),
+        headers: { "Content-Type": "application/json" },
       });
     } catch {}
   };

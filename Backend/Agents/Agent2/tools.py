@@ -21,6 +21,7 @@ EXA_SEARCH_URL = "https://api.exa.ai/search"
 
 def _init_databases():
     """Create tables if they don't already exist."""
+    DATABASES_DIR.mkdir(parents=True, exist_ok=True)
     # Master.dB
     conn = sqlite3.connect(str(MASTER_DB))
     conn.execute("""
