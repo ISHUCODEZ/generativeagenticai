@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { 
   Briefcase, 
   UsersThree, 
@@ -91,11 +92,11 @@ export default function Dashboard() {
             <span>TalentScout</span>
           </div>
           <nav className="nav-links">
-            <a href="#" className="active"><SquaresFour size={20} /> Dashboard</a>
-            <a href="#"><Users size={20} /> Candidates</a>
-            <a href="#"><CalendarCheck size={20} /> Interviews</a>
-            <a href="#"><ChartLineUp size={20} /> Analytics</a>
-            <a href="#"><Gear size={20} /> Settings</a>
+            <Link href="/" className="active"><SquaresFour size={20} /> Dashboard</Link>
+            <Link href="/pipeline"><Users size={20} /> Candidates</Link>
+            <Link href="/pipeline"><CalendarCheck size={20} /> Interviews</Link>
+            <Link href="/pipeline"><ChartLineUp size={20} /> Analytics</Link>
+            <Link href="/pipeline"><Gear size={20} /> Settings</Link>
           </nav>
           <div className="redirect-box">
             <p>Ready to jump into the main app?</p>
